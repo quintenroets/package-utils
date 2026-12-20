@@ -52,7 +52,12 @@ def create(model: type[T] | None, creator: Callable[..., Any], *args: object) ->
 
 def load_config(model: type[T], options: object) -> T:
     path = getattr(options, "config_path", None)
-    content = None if path is None else path.cached_yaml
+    if path is None:
+        from superpathlib import Path  # noqa: PLC0415
+
+        package = model.__module__.split(".")[0]
+        path = Path.script_assets / package / "config" / "config.yaml"
+    content = path.cached_yaml
     return load_from_dict(model, content) if content else model()
 
 
